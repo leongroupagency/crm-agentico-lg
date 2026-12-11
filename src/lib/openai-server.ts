@@ -1,7 +1,7 @@
 import "server-only";
 
 import { credenciales } from "@/lib/integraciones-server";
-import { razonaAntesDeEscribir, TECHO_RESPUESTA, techoDelModelo } from "@/lib/modelos-ia";
+import { modeloRetirado, modeloVigente, razonaAntesDeEscribir, TECHO_RESPUESTA, techoDelModelo } from "@/lib/modelos-ia";
 
 /**
  * Cliente de OpenAI. Es el único: la key se carga en Configuración → Conexiones
@@ -102,9 +102,10 @@ export async function completeChatServer(input: {
   if (!cred.ok) return cred;
   const apiKey = cred.valores.api_key;
 
-  const razona = razonaAntesDeEscribir(input.model);
-  const techo = techoDelModelo(input.model);
-  const pedido = { model: input.model, messages: input.messages };
+  const model = modeloVigente(input.model);
+  const razona = razonaAntesDeEscribir(model);
+  const techo = techoDelModelo(model);
+  const pedido = { model, messages: input.messages };
 
   let intento = await pedirChat(apiKey, { ...pedido, techo, esfuerzo: razona ? "low" : null });
 
@@ -118,7 +119,7 @@ export async function completeChatServer(input: {
     intento = await pedirChat(apiKey, {
       ...pedido,
       techo: techo * 2,
-      esfuerzo: razona ? "minimal" : null,
+      esfuerzo: razona ? (model.toLowerCase().startsWith("gpt-6") ? "low" : "minimal") : null,
     });
   }
 
@@ -206,7 +207,7 @@ export async function completeWithToolsServer(input: {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: input.model,
+          model: modeloVigente(input.model),
           messages: historia,
           max_completion_tokens: TECHO_RESPUESTA,
           // En la última vuelta se le sacan las herramientas: es la forma de
@@ -493,7 +494,7 @@ export async function listChatModelsServer(): Promise<
   const models = (body?.data ?? [])
     .map((row) => row.id)
     .filter((id): id is string => typeof id === "string")
-    .filter((id) => /^(gpt|o\d)/.test(id) && !NOT_CHAT.test(id))
+    .filter((id) => /^(gpt|o\d)/.test(id) && !NOT_CHAT.test(id) && !modeloRetirado(id))
     .sort();
 
   return { ok: true, models };

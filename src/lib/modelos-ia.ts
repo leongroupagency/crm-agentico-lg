@@ -43,7 +43,20 @@ export const TECHO_RESPUESTA_RAZONADOR = 8000;
  */
 export function razonaAntesDeEscribir(model: string): boolean {
   const nombre = model.trim().toLowerCase();
-  return /^(gpt-5|o\d)/.test(nombre) && !nombre.includes("-chat");
+  return /^(gpt-[56]|o\d)/.test(nombre) && !nombre.includes("-chat");
+}
+
+export const MODELO_POR_DEFECTO = "gpt-6.2-sol";
+
+/** Conserva las demás elecciones y sustituye el GPT-5 retirado. */
+export function modeloVigente(modelo: string | null | undefined): string {
+  const nombre = modelo?.trim() || MODELO_POR_DEFECTO;
+  return /^(gpt-5|gpt-5-2025-08-07)$/i.test(nombre) ? MODELO_POR_DEFECTO : nombre;
+}
+
+/** Modelos retirados que no deben aparecer en el selector. */
+export function modeloRetirado(modelo: string): boolean {
+  return /^(gpt-5(?:-2025-08-07)?|gpt-5-mini(?:-2025-08-07)?|gpt-5-nano(?:-2025-08-07)?|gpt-5-pro(?:-2025-10-06)?)$/i.test(modelo.trim());
 }
 
 /** El techo que le corresponde a un modelo. */

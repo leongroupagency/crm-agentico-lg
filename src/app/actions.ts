@@ -10,6 +10,7 @@ import { MAX_CAPTION, revisarAdjunto } from "@/lib/adjuntos";
 import { webmOpusAOgg } from "@/lib/audio/webm-a-ogg";
 import { DURACION_POR_OMISION_MINUTOS, leerEnlace } from "@/lib/citas";
 import { etapaDeEntrada } from "@/lib/embudos";
+import { MODELO_POR_DEFECTO, modeloVigente } from "@/lib/modelos-ia";
 import { separarMarcas } from "@/lib/marcas-del-agente";
 import { INSTRUCCIONES_DE_ADJUNTOS, MEDIA_SALIENTE } from "@/lib/media-notes";
 import {
@@ -2456,7 +2457,7 @@ async function armarAgentes(
       channel,
       enabled: row?.enabled ?? true,
       systemPrompt: row?.system_prompt ?? "",
-      modelVersion: row?.model_version ?? "gpt-5",
+      modelVersion: modeloVigente(row?.model_version),
       tools: sanitizeTools((row?.tools_config ?? {}) as { handoff_to_human?: boolean }),
       replyDelaySeconds: row?.reply_delay_seconds ?? DEFAULT_REPLY_DELAY_SECONDS,
       pipelineIds: (row?.id && embudosPorConfig.get(row.id)) || [],
@@ -2784,7 +2785,7 @@ export async function probarMovimientoDelAgente(input: {
   });
 
   const decidido = await clasificar({
-    model: fila.model_version || "gpt-5",
+    model: fila.model_version || MODELO_POR_DEFECTO,
     reglas: evaluadas,
     mensajes: leerConversacionPegada(conversacion),
   });
@@ -3000,7 +3001,7 @@ export async function suggestReply(input: {
   if (turns.length === 1) return { ok: false, error: "No hay mensajes todavía para responder." };
 
   const completion = await completeChatServer({
-    model: config?.model_version || "gpt-5",
+    model: config?.model_version || MODELO_POR_DEFECTO,
     messages: turns,
   });
 
@@ -3476,12 +3477,12 @@ async function leerConfigAsistente(
 
   if (error) {
     console.error("[asistente] sin las columnas de configuración:", error.message);
-    return { enabled: true, model: "gpt-5" };
+    return { enabled: true, model: MODELO_POR_DEFECTO };
   }
 
   return {
     enabled: data?.assistant_enabled ?? true,
-    model: (data?.assistant_model as string | null)?.trim() || "gpt-5",
+    model: modeloVigente(data?.assistant_model as string | null),
   };
 }
 

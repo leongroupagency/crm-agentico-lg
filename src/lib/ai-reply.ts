@@ -8,6 +8,7 @@ import {
   MIN_REPLY_DELAY_SECONDS,
 } from "@/lib/agent-limits";
 import { safeTimeZone } from "@/lib/fechas";
+import { MODELO_POR_DEFECTO } from "@/lib/modelos-ia";
 import {
   avisoDeLaFila,
   contestaSiempre,
@@ -215,7 +216,7 @@ export async function replyWithAi(input: {
     }
 
     const completion = await completeChatServer({
-      model: config?.model_version || "gpt-5",
+      model: config?.model_version || MODELO_POR_DEFECTO,
       messages: turns,
     });
 
@@ -319,7 +320,7 @@ export async function replyWithAi(input: {
         configId: config.id,
         contactId: input.contactId,
         conversationId: input.conversationId,
-        model: config.model_version || "gpt-5",
+        model: config.model_version || MODELO_POR_DEFECTO,
       });
     }
   } catch (error) {

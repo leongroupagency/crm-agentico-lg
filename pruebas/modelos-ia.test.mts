@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  MODELO_POR_DEFECTO,
+  modeloRetirado,
+  modeloVigente,
   razonaAntesDeEscribir,
   TECHO_RESPUESTA,
   TECHO_RESPUESTA_RAZONADOR,
@@ -9,8 +12,25 @@ import {
 } from "../src/lib/modelos-ia.ts";
 
 test("la familia gpt-5 y las o razonan", () => {
-  for (const modelo of ["gpt-5", "gpt-5-mini", "gpt-5.1", "o3", "o4-mini"]) {
+  for (const modelo of ["gpt-5", "gpt-5-mini", "gpt-5.1", "gpt-6.2-sol", "o3", "o4-mini"]) {
     assert.equal(razonaAntesDeEscribir(modelo), true, modelo);
+  }
+});
+
+test("el GPT-5 retirado se reemplaza sin modificar las demás elecciones", () => {
+  assert.equal(modeloVigente("gpt-5"), MODELO_POR_DEFECTO);
+  assert.equal(modeloVigente("gpt-5-2025-08-07"), MODELO_POR_DEFECTO);
+  assert.equal(modeloVigente(null), MODELO_POR_DEFECTO);
+  assert.equal(modeloVigente("gpt-4.1"), "gpt-4.1");
+  assert.equal(modeloVigente("gpt-5.1"), "gpt-5.1");
+});
+
+test("el selector excluye modelos retirados sin ocultar otras versiones", () => {
+  for (const modelo of ["gpt-5", "gpt-5-2025-08-07", "gpt-5-mini", "gpt-5-nano", "gpt-5-pro"]) {
+    assert.equal(modeloRetirado(modelo), true);
+  }
+  for (const modelo of ["gpt-5.1", "gpt-5.4-mini", "gpt-6.2-sol"]) {
+    assert.equal(modeloRetirado(modelo), false);
   }
 });
 
