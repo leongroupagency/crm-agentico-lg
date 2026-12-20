@@ -17,12 +17,10 @@ https://TU-DOMINIO.vercel.app/auth/callback
 
 ```sql
 with new_workspace as (
-  insert into public.workspaces (name) values ('León Group') returning id
+  insert into public.workspaces (name) values ('Mi negocio') returning id
 )
 insert into public.workspace_members (workspace_id, user_id, role)
 select id, 'REEMPLAZAR_UUID_DEL_USUARIO', 'owner' from new_workspace;
 ```
 
 La service-role key se usará exclusivamente desde los webhooks del servidor; no se debe exponer en Vercel como una variable `NEXT_PUBLIC_*`.
-
-> Una service-role key permite usar la API de datos, pero no autoriza DDL por REST. Para automatizar la ejecución de migraciones en Supabase Cloud se requiere un `SUPABASE_ACCESS_TOKEN` (Management API/CLI), el cual no fue proporcionado.
