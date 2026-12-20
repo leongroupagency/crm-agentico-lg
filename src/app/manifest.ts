@@ -20,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CRM",
     short_name: "CRM",
-    description: "CRM agéntico multicanal para León Group.",
+    description: "CRM agéntico multicanal.",
     start_url: "/",
     display: "standalone",
     background_color: "#0d0b09",

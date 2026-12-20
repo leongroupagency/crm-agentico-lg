@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CRM",
-  description: "CRM agéntico multicanal para León Group.",
+  description: "CRM agéntico multicanal.",
 };
 
 /**
