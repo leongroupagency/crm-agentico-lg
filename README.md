@@ -751,7 +751,7 @@ Un límite a propósito: 2000 contactos por archivo.
 
 ## Estado actual
 
-**Funcionando contra la base:** autenticación restringida a usuarios dados de alta en Supabase, creación de workspace, alta de contactos como leads, pipeline y agenda editables, archivado de contactos, el webhook de Zernio recibiendo mensajes y la respuesta desde el chat.
+**Funcionando contra la base:** autenticación restringida a usuarios dados de alta en Supabase, creación de workspace, alta de contactos como leads, pipeline y agenda editables, archivado de contactos, los webhooks de Zernio y YCloud recibiendo mensajes, la respuesta desde el chat y la respuesta automática de los agentes de IA.
 
 El chat y la bandeja se actualizan solos por Realtime: un mensaje que entra por
 el webhook aparece sin recargar. Realtime respeta RLS, así que el navegador
@@ -768,18 +768,15 @@ revisarla antes de enviarla.
 
 ### La API key de OpenAI
 
-Cada usuario carga la suya en **Configuración**. Se guarda en el `localStorage`
-de su navegador y viaja directo a OpenAI: no pasa por este servidor ni por la
-base. La lista de modelos se pide a la cuenta del usuario en vez de venir
-hardcodeada, así no se puede elegir uno que su key no tenga.
+Hay una sola key por instalación y se carga en **Configuración → Conexiones →
+OpenAI** (o, como alternativa, en la variable `OPENAI_API_KEY` de Vercel). Se
+guarda cifrada en la base, como las demás conexiones, y nunca vuelve al
+navegador. La lista de modelos se pide a la cuenta de esa key en vez de venir
+hardcodeada, así no se puede elegir uno que la key no tenga.
 
-La contrapartida es el alcance: una key en el navegador solo existe mientras
-hay una pestaña abierta, así que sirve para **sugerir** respuestas a pedido.
-Para que un agente conteste **solo** al entrar un mensaje haría falta una key
-del lado del servidor, porque el webhook corre sin navegador.
-
-**Pendiente:** respuesta automática de los agentes (requiere una key de
-servidor).
+Como la key vive en el servidor, el agente contesta **solo** apenas entra un
+mensaje por el webhook, sin que haga falta tener el CRM abierto. La misma key
+sirve para las respuestas sugeridas y para el asistente.
 
 ## Scripts
 
